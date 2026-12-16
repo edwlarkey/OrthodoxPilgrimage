@@ -10,6 +10,10 @@ concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Pinned so the cache key and the installed version always match.
+  IMAGEMAGICK_VERSION: 7.1.2-38
+
 jobs:
   test:
     name: Test
@@ -25,11 +29,41 @@ jobs:
       - name: Add Go bin directory to PATH
         run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
+      # The Makefile installs @latest, so the key also includes the ISO week.
+      # The tools are reinstalled at most once a week to pick up new releases.
+      - name: Get current week
+        id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Makefile tools
+        id: tools-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/go/bin
+          key: tools-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ steps.week.outputs.week }}
+
       - name: Install tools
+        if: steps.tools-cache.outputs.cache-hit != 'true'
         run: make install/tools
 
+      # The portable build is one self-contained binary, so restoring it from
+      # the cache needs no package install or maintainer scripts.
+      - name: Cache ImageMagick
+        id: imagemagick-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/imagemagick
+          key: imagemagick-portable-${{ runner.os }}-${{ runner.arch }}-${{ env.IMAGEMAGICK_VERSION }}
+
       - name: Install ImageMagick
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
+        if: steps.imagemagick-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.local/imagemagick"
+          curl -fsSL "https://github.com/ImageMagick/ImageMagick/releases/download/${IMAGEMAGICK_VERSION}/ImageMagick-${IMAGEMAGICK_VERSION}-portable-Q16-linux-x64.tar.xz" \
+            | tar -xJ -C "$HOME/.local/imagemagick" --strip-components=1
+
+      - name: Add ImageMagick to PATH
+        run: echo "$HOME/.local/imagemagick/bin" >> "$GITHUB_PATH"
 
       - name: Audit
         run: make audit
