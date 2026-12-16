@@ -1,6 +1,6 @@
 {{define "saint-detail"}}
 <div class="sidebar-header">
-    <h2 id="sidebar-title">Saint Info</h2>
+    <p class="sidebar-title" id="sidebar-title">Saint Info</p>
     <div class="sidebar-actions">
         <a href="/" 
            hx-get="/"
@@ -88,7 +88,7 @@
 
     {{if .Churches}}
     <div class="all-locations">
-        <h3>Veneration Locations</h3>
+        <h2>Veneration Locations</h2>
         <div class="relic-list">
             {{range .Churches}}
             <div class="relic-item">
