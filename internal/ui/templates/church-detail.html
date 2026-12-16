@@ -1,6 +1,6 @@
 {{define "church-detail"}}
 <div class="sidebar-header">
-    <h2 id="sidebar-title">Church Info</h2>
+    <p class="sidebar-title" id="sidebar-title">Church Info</p>
     <div class="sidebar-actions">
         <a href="/" 
            hx-get="/"
@@ -121,7 +121,7 @@
 </div>
 
 <div class="relics-section">
-    <h3>Relics</h3>
+    <h2>Relics</h2>
     {{if .Relics}}
         <div class="relic-list">
         {{$churchSlug := .Church.Slug}}
@@ -160,7 +160,7 @@ hx-swap="innerHTML"
 
 {{if .Sources}}
 <div class="relics-section">
-    <h3>Sources</h3>
+    <h2>Sources</h2>
     <div class="relic-pills">
     {{range .Sources}}
         {{if or (hasPrefix .Source "http://") (hasPrefix .Source "https://") (hasPrefix .Source "www.")}}

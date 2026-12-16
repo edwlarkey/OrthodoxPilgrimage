@@ -54,7 +54,7 @@ body, html {
     padding: 12px 15px;
 }
 
-h1.site-title {
+.site-title {
     margin: 0;
     font-family: 'Antic Didone', serif;
     font-weight: 400;
@@ -62,12 +62,18 @@ h1.site-title {
     line-height: 1;
 }
 
-h1.site-title a {
+.site-title a {
     color: var(--primary-color);
     text-decoration: none;
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+.site-title h1 {
+    margin: 0;
+    font: inherit;
+    line-height: inherit;
 }
 
 .site-logo {
@@ -321,9 +327,10 @@ h1.site-title a {
     align-items: center;
 }
 
-.sidebar-header h2 {
+.sidebar-header .sidebar-title {
     margin: 0;
     font-size: 1.1rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: #7f8c8d;
@@ -454,7 +461,7 @@ h1.site-title a {
     display: block;
 }
 
-.info-section-content h3 {
+.info-section-content h2 {
     margin: 0 0 15px 0;
     font-size: 1.05rem;
     font-family: var(--system-fonts);
@@ -487,7 +494,7 @@ h1.site-title a {
     box-shadow: var(--shadow);
 }
 
-.filter-section h3 {
+.filter-section .filter-heading {
     margin: 0;
     font-size: 0.75rem;
     font-weight: 600;
@@ -948,7 +955,7 @@ h1.site-title a {
         flex: 1;
         min-width: 0; /* Allow shrinking */
     }
-    .filter-section h3 {
+    .filter-section .filter-heading {
         display: none; /* Save space on mobile */
     }
     .btn-label {
@@ -1159,7 +1166,7 @@ h1.site-title a {
 .description-text { color: #576574; }
 
 /* Relics */
-.relics-section h3 { font-size: 1rem; margin-bottom: 1rem; }
+.relics-section h2 { font-size: 1rem; margin-top: 1em; margin-bottom: 1rem; }
 .relic-pills { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .relic-pill { 
     background: white; 
@@ -1221,7 +1228,8 @@ a.saint-name:hover { text-decoration: underline; }
     text-align: left;
     margin-bottom: 2rem;
 }
-.all-locations h3 {
+.all-locations h2 {
+    margin-top: 1em;
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -1306,7 +1314,7 @@ a.saint-name:hover { text-decoration: underline; }
         left: 20px;
         top: 10px;
     }
-    h1.site-title {
+    .site-title {
         font-size: 1.2rem;
     }
     .site-logo {

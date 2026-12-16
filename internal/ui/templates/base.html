@@ -64,8 +64,9 @@
             box-shadow: var(--shadow); width: 280px; overflow: hidden;
         }
         .site-header-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; }
-        h1.site-title { margin: 0; font-family: 'Antic Didone', serif; font-weight: 400; font-size: 1.6rem; line-height: 1; }
-        h1.site-title a { color: var(--primary-color); text-decoration: none; display: flex; align-items: center; gap: 12px; }
+        .site-title { margin: 0; font-family: 'Antic Didone', serif; font-weight: 400; font-size: 1.6rem; line-height: 1; }
+        .site-title a { color: var(--primary-color); text-decoration: none; display: flex; align-items: center; gap: 12px; }
+        .site-title h1 { margin: 0; font: inherit; line-height: inherit; }
         .site-logo { height: 44px; width: 36px; }
         @media (max-width: 768px) {
             .site-header { top: 10px; left: 10px; right: 10px; width: auto; }
@@ -81,12 +82,12 @@
 <body>
     <header class="site-header" id="site-header">
         <div class="site-header-top">
-            <h1 class="site-title">
+            <div class="site-title">
                 <a href="/">
                     <img src="/static/logo.svg" alt="Orthodox Pilgrimage Logo" class="site-logo" width="36" height="44">
-                    <span>Orthodox<br>Pilgrimage</span>
+                    {{if .Content}}<span>Orthodox<br>Pilgrimage</span>{{else}}<h1>Orthodox<br>Pilgrimage</h1>{{end}}
                 </a>
-            </h1>
+            </div>
             <button class="menu-toggle" onclick="toggleHeader()" aria-label="Toggle menu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="12" x2="21" y2="12"></line>
