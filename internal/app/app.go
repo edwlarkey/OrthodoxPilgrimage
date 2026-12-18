@@ -42,7 +42,13 @@ func (a *Application) Routes() http.Handler {
 
 	// Public routes
 	mux.HandleFunc("/", a.homeHandler)
+	mux.HandleFunc("/churches", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/churches/", http.StatusMovedPermanently)
+	})
 	mux.HandleFunc("/churches/", a.churchDetailHandler)
+	mux.HandleFunc("/saints", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/saints/", http.StatusMovedPermanently)
+	})
 	mux.HandleFunc("/saints/", a.saintsDirectoryHandler)
 	mux.HandleFunc("/api/v1/churches", a.listChurchesHandler)
 	mux.HandleFunc("/api/v1/search", a.searchHandler)
