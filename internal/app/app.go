@@ -246,6 +246,46 @@ type SaintWithType struct {
 	Churches        []ChurchWithRelicImages
 }
 
+type notFoundContent struct {
+	Type string
+}
+
+func (a *Application) notFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+
+	data := notFoundContent{Type: "not-found"}
+	metadata := getNotFoundMetadata()
+
+	if r.Header.Get("HX-Request") != "" {
+		w.Header().Set("HX-Title", metadata.Title)
+		ts, err := a.Templates.Get("not-found")
+		if err != nil {
+			http.Error(w, "Not found", http.StatusNotFound)
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+		if err := ts.ExecuteTemplate(w, "not-found", data); err != nil {
+			slog.Error("Error rendering not-found template", "error", err)
+		}
+		return
+	}
+
+	var relicTypes []sqlcdb.RelicType
+	if a.DB != nil {
+		relicTypes, _ = a.DB.ListRelicTypes(r.Context())
+	}
+	pageData := PageData{
+		Metadata:   metadata,
+		Content:    data,
+		RelicTypes: relicTypes,
+	}
+	w.WriteHeader(http.StatusNotFound)
+	if err := a.Templates.Render(w, "index", pageData); err != nil {
+		slog.Error("Error rendering not-found page", "error", err)
+	}
+}
+
 func (a *Application) homeHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=86400, stale-while-revalidate=86400")
 	w.Header().Set("Vary", "Accept-Encoding, HX-Request")
@@ -329,7 +369,7 @@ func (a *Application) homeHandler(w http.ResponseWriter, r *http.Request) {
 
 		if err != nil {
 			if err == sql.ErrNoRows {
-				http.NotFound(w, r)
+				a.notFound(w, r)
 				return
 			}
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -575,7 +615,7 @@ func (a *Application) churchDetailHandler(w http.ResponseWriter, r *http.Request
 	}
 
 	if len(path) < 11 {
-		http.NotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 
@@ -588,7 +628,7 @@ func (a *Application) churchDetailHandler(w http.ResponseWriter, r *http.Request
 	church, err := a.DB.GetChurchBySlug(r.Context(), slug)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			http.NotFound(w, r)
+			a.notFound(w, r)
 			return
 		}
 		http.Error(w, "Failed to retrieve church", http.StatusInternalServerError)

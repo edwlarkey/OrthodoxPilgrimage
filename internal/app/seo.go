@@ -276,3 +276,11 @@ func (a *Application) getSaintsDirectoryMetadata() PageMetadata {
 		OGType:      "website",
 	}
 }
+
+func getNotFoundMetadata() PageMetadata {
+	return PageMetadata{
+		Title:       "Page not found - Orthodox Pilgrimage",
+		Description: "This page does not exist. Use the map or the church and saint directories to continue.",
+		OGType:      "website",
+	}
+}
