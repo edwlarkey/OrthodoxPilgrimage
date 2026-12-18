@@ -8,8 +8,14 @@ import (
 	"html/template"
 	"log/slog"
 	"strings"
+	"unicode/utf8"
 
 	sqlcdb "github.com/edwlarkey/orthodoxpilgrimage/internal/db/sqlc"
+)
+
+const (
+	maxTitleLen       = 60
+	maxDescriptionLen = 160
 )
 
 type PageMetadata struct {
@@ -36,23 +42,85 @@ func (a *Application) getBaseMetadata(rPath string) PageMetadata {
 	}
 }
 
+func churchPageTitle(name, city, state string) string {
+	var candidates []string
+	if city != "" && state != "" {
+		candidates = append(candidates, fmt.Sprintf("%s Relics in %s, %s", name, city, state))
+	}
+	if city != "" {
+		candidates = append(candidates, fmt.Sprintf("%s Relics, %s", name, city))
+	}
+	candidates = append(candidates, fmt.Sprintf("%s Relics", name))
+	for _, title := range candidates {
+		if utf8.RuneCountInString(title) <= maxTitleLen {
+			return title
+		}
+	}
+	// The church name itself is longer than 53 characters, so "{name} Relics"
+	// cannot fit in 60 characters.
+	return candidates[len(candidates)-1]
+}
+
+func saintPageTitle(name string) string {
+	candidates := []string{
+		fmt.Sprintf("Relics of %s: Where to Venerate", name),
+		fmt.Sprintf("Relics of %s", name),
+	}
+	for _, title := range candidates {
+		if utf8.RuneCountInString(title) <= maxTitleLen {
+			return title
+		}
+	}
+	// The saint name itself is longer than 50 characters, so "Relics of {name}"
+	// cannot fit in 60 characters.
+	return candidates[len(candidates)-1]
+}
+
+func churchPageDescription(name, city, state string, saintNames []string) string {
+	var description string
+	if len(saintNames) == 0 {
+		description = fmt.Sprintf("Visit %s in %s, %s for veneration and prayer.",
+			name, city, state)
+	} else {
+		description = fmt.Sprintf("Venerate the relics of %s at %s in %s, %s.",
+			strings.Join(saintNames, ", "), name, city, state)
+	}
+	return truncateAtWord(description, maxDescriptionLen)
+}
+
+func saintPageDescription(name string) string {
+	description := fmt.Sprintf("Find churches and holy sites housing the sacred relics of %s for veneration and pilgrimage.", name)
+	return truncateAtWord(description, maxDescriptionLen)
+}
+
+func truncateAtWord(s string, max int) string {
+	runes := []rune(s)
+	if max <= 0 {
+		return ""
+	}
+	if len(runes) <= max {
+		return s
+	}
+	ellipsis := "..."
+	limit := max - len([]rune(ellipsis))
+	if limit < 1 {
+		return string(runes[:max])
+	}
+	cut := strings.TrimRight(string(runes[:limit]), " \t")
+	if i := strings.LastIndexAny(cut, " \t"); i > 0 {
+		cut = strings.TrimRight(cut[:i], " \t,;:.-")
+	}
+	return cut + ellipsis
+}
+
 func (a *Application) getChurchMetadata(c sqlcdb.GetChurchBySlugRow, relics []sqlcdb.ListRelicsForChurchRow) PageMetadata {
 	var saintNames []string
 	for _, r := range relics {
 		saintNames = append(saintNames, r.Name)
 	}
 
-	title := fmt.Sprintf("%s - Orthodox Pilgrimage", c.Name)
-	description := fmt.Sprintf("Venerate the relics of %s at %s in %s, %s.",
-		strings.Join(saintNames, ", "), c.Name, c.City, c.StateProvince)
-	if len(saintNames) == 0 {
-		description = fmt.Sprintf("Visit %s in %s, %s for veneration and prayer.",
-			c.Name, c.City, c.StateProvince)
-	}
-
-	if len(description) > 160 {
-		description = description[:157] + "..."
-	}
+	title := churchPageTitle(c.Name, c.City, c.StateProvince)
+	description := churchPageDescription(c.Name, c.City, c.StateProvince, saintNames)
 
 	canonical := fmt.Sprintf("https://orthodoxpilgrimage.com/churches/%s", c.Slug)
 
@@ -79,8 +147,8 @@ func (a *Application) getChurchMetadata(c sqlcdb.GetChurchBySlugRow, relics []sq
 }
 
 func (a *Application) getSaintMetadata(s sqlcdb.Saint) PageMetadata {
-	title := fmt.Sprintf("%s - Orthodox Pilgrimage", s.Name)
-	description := fmt.Sprintf("Find churches and holy sites housing the sacred relics of %s for veneration and pilgrimage.", s.Name)
+	title := saintPageTitle(s.Name)
+	description := saintPageDescription(s.Name)
 
 	canonical := fmt.Sprintf("https://orthodoxpilgrimage.com/%s", s.Slug)
 
