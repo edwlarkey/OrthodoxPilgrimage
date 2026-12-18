@@ -187,6 +187,86 @@ func TestRoutes_StaticFileNotFound(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, rr.Code)
 }
 
+func TestRoutes_NotFoundHTML(t *testing.T) {
+	appInstance, dbConn := seedTestDB(t)
+	defer dbConn.Close()
+	handler := appInstance.Routes()
+
+	paths := []string{
+		"/this-page-does-not-exist-xyz",
+		"/churches/nope-xyz",
+		"/about",
+		"/index.html",
+		"/churches/st-john-baptist-ny/",
+	}
+
+	for _, path := range paths {
+		t.Run(path, func(t *testing.T) {
+			req, err := http.NewRequest("GET", path, nil)
+			require.NoError(t, err)
+
+			rr := httptest.NewRecorder()
+			handler.ServeHTTP(rr, req)
+
+			assert.Equal(t, http.StatusNotFound, rr.Code)
+			assert.Contains(t, rr.Header().Get("Content-Type"), "text/html")
+			assert.Equal(t, "no-store", rr.Header().Get("Cache-Control"))
+			body := rr.Body.String()
+			assert.Contains(t, body, "<!DOCTYPE html>")
+			assert.Contains(t, body, "Page not found")
+			assert.Contains(t, body, `href="/"`)
+			assert.Contains(t, body, `href="/churches/"`)
+			assert.Contains(t, body, `href="/saints/"`)
+			assert.NotContains(t, body, "404 page not found")
+		})
+	}
+}
+
+func TestRoutes_NotFoundHTMXFragment(t *testing.T) {
+	appInstance, dbConn := seedTestDB(t)
+	defer dbConn.Close()
+
+	req, err := http.NewRequest("GET", "/this-page-does-not-exist-xyz", nil)
+	require.NoError(t, err)
+	req.Header.Set("HX-Request", "true")
+
+	rr := httptest.NewRecorder()
+	appInstance.Routes().ServeHTTP(rr, req)
+
+	assert.Equal(t, http.StatusNotFound, rr.Code)
+	body := rr.Body.String()
+	assert.NotContains(t, body, "<!DOCTYPE html>")
+	assert.Contains(t, body, `href="/"`)
+	assert.Contains(t, body, `href="/churches/"`)
+	assert.Contains(t, body, `href="/saints/"`)
+}
+
+func TestRoutes_KnownPagesOK(t *testing.T) {
+	appInstance, dbConn := seedTestDB(t)
+	defer dbConn.Close()
+	handler := appInstance.Routes()
+
+	paths := []string{
+		"/",
+		"/churches/",
+		"/saints/",
+		"/churches/st-john-baptist-ny",
+		"/st-seraphim-of-sarov",
+	}
+
+	for _, path := range paths {
+		t.Run(path, func(t *testing.T) {
+			req, err := http.NewRequest("GET", path, nil)
+			require.NoError(t, err)
+
+			rr := httptest.NewRecorder()
+			handler.ServeHTTP(rr, req)
+
+			assert.Equal(t, http.StatusOK, rr.Code)
+		})
+	}
+}
+
 func TestRoutes_DirectoryTrailingSlashRedirect(t *testing.T) {
 	appInstance, dbConn := seedTestDB(t)
 	defer dbConn.Close()

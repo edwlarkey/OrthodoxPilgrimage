@@ -13,6 +13,8 @@
                 {{template "church-directory" .Content}}
             {{else if eq .Content.Type "saint-directory"}}
                 {{template "saint-directory" .Content}}
+            {{else if eq .Content.Type "not-found"}}
+                {{template "not-found" .Content}}
             {{end}}
         {{else}}
             <div class="sidebar-header">
@@ -187,6 +189,8 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('sidebar-title').innerText = "All Churches";
         {{else if eq .Content.Type "saint-directory"}}
             document.getElementById('sidebar-title').innerText = "All Saints";
+        {{else if eq .Content.Type "not-found"}}
+            document.getElementById('sidebar-title').innerText = "Page not found";
         {{end}}
     {{end}}
 

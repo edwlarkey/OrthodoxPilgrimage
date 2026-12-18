@@ -1,0 +1,67 @@
+{{define "not-found"}}
+<div class="sidebar-header">
+    <p class="sidebar-title" id="sidebar-title">Page not found</p>
+    <div class="sidebar-actions">
+        <a href="/" 
+           hx-get="/"
+           hx-target="#church-details"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           class="reset-search-btn-sidebar"
+           title="Reset Map">
+            ← Map
+        </a>
+        <button class="minimize-btn" onclick="minimizeSidebar(event)" aria-label="Minimize" title="Minimize">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+        </button>
+        <button class="close-btn" onclick="toggleSidebar()" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+    </div>
+</div>
+
+<div class="directory-list">
+<div class="detail-header">
+    <h1 class="title">Page not found</h1>
+    <p class="subtitle">This page does not exist.</p>
+</div>
+
+<div class="info-section">
+    <p>Use the map or a directory to continue.</p>
+    <div class="all-locations">
+        <ul class="church-list">
+            <li>
+                <a href="/"
+                   hx-get="/"
+                   hx-target="#church-details"
+                   hx-swap="innerHTML"
+                   hx-push-url="true">
+                    <span class="church-name">Map</span>
+                    <span class="church-loc">Find relics on the map</span>
+                </a>
+            </li>
+            <li>
+                <a href="/churches/"
+                   hx-get="/churches/"
+                   hx-target="#church-details"
+                   hx-swap="innerHTML"
+                   hx-push-url="true">
+                    <span class="church-name">All Churches</span>
+                    <span class="church-loc">Browse churches and monasteries</span>
+                </a>
+            </li>
+            <li>
+                <a href="/saints/"
+                   hx-get="/saints/"
+                   hx-target="#church-details"
+                   hx-swap="innerHTML"
+                   hx-push-url="true">
+                    <span class="church-name">All Saints</span>
+                    <span class="church-loc">Browse saints and relics</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+</div>
+{{end}}
