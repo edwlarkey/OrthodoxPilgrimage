@@ -33,7 +33,7 @@
     {{range .Images}}
     <div class="image-container{{if .IsPrimary.Bool}} primary{{end}}">
         <a href="#img-{{.ID}}">
-            <img src="{{.Url}}" alt="{{if .AltText.Valid}}{{.AltText.String}}{{else}}{$.Church.Name}}{{end}}" onerror="this.parentElement.style.display='none'">
+            <img src="{{.Url}}" alt="{{if .AltText.Valid}}{{.AltText.String}}{{else}}{{$.Church.Name}}{{end}}" onerror="this.parentElement.style.display='none'">
         </a>
         {{if .Source.Valid}}
             <span class="image-source">Source: {{.Source.String}}</span>
@@ -46,9 +46,9 @@
 <div class="lightbox-overlay" id="img-{{.ID}}">
     <a href="#!" class="lightbox-close"></a>
     <div class="lightbox-container">
-        <img src="{{.Url}}" alt="{{if .AltText.Valid}}{{.AltText.String}}{{else}}{$.Church.Name}}{{end}}">
+        <img src="{{.Url}}" alt="{{if .AltText.Valid}}{{.AltText.String}}{{else}}{{$.Church.Name}}{{end}}">
         <div class="lightbox-caption">
-            <p>{{if .AltText.Valid}}{{.AltText.String}}{{else}}{$.Church.Name}}{{end}}</p>
+            <p>{{if .AltText.Valid}}{{.AltText.String}}{{else}}{{$.Church.Name}}{{end}}</p>
             {{if .Source.Valid}}<span class="image-source">Source: {{.Source.String}}</span>{{end}}
         </div>
         <a href="#!" class="lightbox-close-btn">&times;</a>
