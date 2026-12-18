@@ -187,6 +187,39 @@ func TestRoutes_StaticFileNotFound(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, rr.Code)
 }
 
+func TestRoutes_DirectoryTrailingSlashRedirect(t *testing.T) {
+	appInstance, dbConn := seedTestDB(t)
+	defer dbConn.Close()
+
+	handler := appInstance.Routes()
+
+	tests := []struct {
+		path     string
+		wantCode int
+		wantLoc  string
+	}{
+		{"/churches", http.StatusMovedPermanently, "/churches/"},
+		{"/saints", http.StatusMovedPermanently, "/saints/"},
+		{"/churches/", http.StatusOK, ""},
+		{"/saints/", http.StatusOK, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			req, err := http.NewRequest("GET", tt.path, nil)
+			require.NoError(t, err)
+
+			rr := httptest.NewRecorder()
+			handler.ServeHTTP(rr, req)
+
+			assert.Equal(t, tt.wantCode, rr.Code)
+			if tt.wantLoc != "" {
+				assert.Equal(t, tt.wantLoc, rr.Header().Get("Location"))
+			}
+		})
+	}
+}
+
 // --- SeedFromReader error path tests ---
 
 func TestSeedFromReader_InvalidJSON(t *testing.T) {
